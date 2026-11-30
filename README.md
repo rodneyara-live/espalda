@@ -17,7 +17,7 @@ Respaldo automatizado de `/home/rodneyr/BackBlaze` a Backblaze B2 usando rclone 
 # 2. Configurar remote B2 (necesitas Application Key ID + Key)
 ./scripts/setup-b2.sh
 
-# 3. Upload inicial (≈22 GiB: ~8,1 GiB estudio + ~13,8 GiB WIP)
+# 3. Upload inicial (≈8,1 GiB)
 ./scripts/sync-backup.sh
 
 # 4. Instalar systemd timer para sync diario
@@ -41,7 +41,7 @@ espalda/
 │   └── verify-backup.sh         # Verifica integridad del backup
 ├── config/
 │   ├── backup-filters.txt       # Qué se respalda y qué se excluye
-│   ├── sources.conf             # Fuentes: BackBlaze y WIP
+│   ├── sources.conf             # Fuente: BackBlaze (WIP excluido)
 │   └── rclone.conf.example      # Ejemplo de configuración
 ├── systemd/
 │   ├── backup-espalda.service   # Servicio systemd
@@ -64,11 +64,10 @@ El bucket anterior puede contener `.git/`, Godot y cachés que hoy están exclui
 
 ## Qué se respalda y qué no
 
-Fuentes: `/home/rodneyr/BackBlaze` (contenedor del estudio en `Ram Creek Studio`) y `/home/rodneyr/WIP` (trabajo en proceso, bajo `WIP/` en el bucket). El timer de systemd corre una vez al día de forma silenciosa. Los filtros viven en [`config/backup-filters.txt`](config/backup-filters.txt) y los comparten `sync-backup.sh` y `verify-backup.sh`.
+Fuente: `/home/rodneyr/BackBlaze` (contenedor del estudio en `Ram Creek Studio` y `05 Masters`). El WIP externo (`/home/rodneyr/WIP`) **no se respalda**. El timer de systemd corre una vez al día de forma silenciosa. Los filtros viven en [`config/backup-filters.txt`](config/backup-filters.txt) y los comparten `sync-backup.sh` y `verify-backup.sh`.
 
 **Se respalda:**
 - Código, documentación, GDD, producción y herramientas del estudio.
-- El WIP completo (`06`, `07`, `08`, `99`) bajo `WIP/` en el bucket.
 - `05 Masters` (activos maestros del producto, fuera de Git).
 - `.github/`, `.agents/`, `.gitignore` y demás contenido de proyecto.
 - Bundles Git de repos locales o con commits sin publicar (`_git_bundles/`).
@@ -78,8 +77,9 @@ Fuentes: `/home/rodneyr/BackBlaze` (contenedor del estudio en `Ram Creek Studio`
 - `.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx` y `rclone.conf`: credenciales.
 - `.godot/`, `.tools/` (incluido el binario de Godot), `builds/`, `__pycache__/`, `node_modules/`, `.cache/`, `.claude/`, `.codex/`, `.config/`, `.aws/`, `.obsidian/`: caché, dependencias o configuración local reconstruible.
 - Logs, temporales y archivos de sistema.
+- El WIP externo (`/home/rodneyr/WIP`): no se respalda.
 
-El backup resultante ronda los **22 GiB**: ~8,1 GiB del estudio (sin `.git`, Godot ni cachés) y ~13,8 GiB del WIP (los 17 GB en disco incluyen cachés y logs excluidos). `verify-backup.sh` compara solo lo incluido por los filtros y recorre ambas fuentes.
+El backup resultante ronda los **8,1 GiB** (estudio sin `.git`, Godot ni cachés). `verify-backup.sh` compara solo lo incluido por los filtros.
 
 ## Comandos útiles
 
