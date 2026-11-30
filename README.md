@@ -17,7 +17,7 @@ Respaldo automatizado de `/home/rodneyr/BackBlaze` a Backblaze B2 usando rclone 
 # 2. Configurar remote B2 (necesitas Application Key ID + Key)
 ./scripts/setup-b2.sh
 
-# 3. Upload inicial (≈25 GB: ~8 GB estudio + ~17 GB WIP)
+# 3. Upload inicial (≈22 GiB: ~8,1 GiB estudio + ~13,8 GiB WIP)
 ./scripts/sync-backup.sh
 
 # 4. Instalar systemd timer para sync diario
@@ -79,7 +79,7 @@ Fuentes: `/home/rodneyr/BackBlaze` (contenedor del estudio en `Ram Creek Studio`
 - `.godot/`, `.tools/` (incluido el binario de Godot), `builds/`, `__pycache__/`, `node_modules/`, `.cache/`, `.claude/`, `.codex/`, `.config/`, `.aws/`, `.obsidian/`: caché, dependencias o configuración local reconstruible.
 - Logs, temporales y archivos de sistema.
 
-El backup resultante ronda los **25 GB**: ~8 GB del estudio (sin `.git`, Godot ni cachés) y ~17 GB del WIP. `verify-backup.sh` compara solo lo incluido por los filtros y recorre ambas fuentes.
+El backup resultante ronda los **22 GiB**: ~8,1 GiB del estudio (sin `.git`, Godot ni cachés) y ~13,8 GiB del WIP (los 17 GB en disco incluyen cachés y logs excluidos). `verify-backup.sh` compara solo lo incluido por los filtros y recorre ambas fuentes.
 
 ## Comandos útiles
 

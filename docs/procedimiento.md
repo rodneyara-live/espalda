@@ -102,7 +102,7 @@ rclone sync /home/rodneyr/BackBlaze b2remote:espalda-backup \
     --fast-list
 ```
 
-**Nota:** Con los filtros, el upload inicial ronda los **25 GB**: ~8 GB del estudio (sin `.git`, sin Godot, sin cachés) y ~17 GB del WIP. Puede tardar según tu conexión.
+**Nota:** Con los filtros, el upload inicial ronda los **22 GiB**: ~8,1 GiB del estudio (sin `.git`, sin Godot, sin cachés) y ~13,8 GiB del WIP. Puede tardar según tu conexión.
 
 ### 4.1 Filtros, fuentes y bundles Git
 
