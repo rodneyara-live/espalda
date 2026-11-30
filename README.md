@@ -49,6 +49,18 @@ espalda/
     └── procedimiento.md         # Guía detallada paso a paso
 ```
 
+## Si ya existe un backup viejo
+
+El bucket anterior puede contener `.git/`, Godot y cachés que hoy están excluidos. `rclone sync` **no borra** en destino los archivos excluidos por filtros (salvo que se use `--delete-excluded`). Para no mezclar:
+
+1. **Recomendado:** usar un bucket nuevo para el esquema filtrado:
+   ```bash
+   BUCKET=espalda-backup-v2 ./scripts/sync-backup.sh
+   BUCKET=espalda-backup-v2 ./scripts/verify-backup.sh
+   ```
+   Cuando el nuevo backup esté verificado, retirar el bucket viejo con calma.
+2. **Limpieza controlada:** una corrida puntual con `--delete-excluded` sobre el bucket viejo, solo después de verificar el nuevo. No es automático.
+
 ## Qué se respalda y qué no
 
 El origen es `/home/rodneyr/BackBlaze`; el contenedor del estudio vive en `/home/rodneyr/BackBlaze/Ram Creek Studio` y el WIP queda fuera, en `/home/rodneyr/WIP/DK-Cartel-of-Fate`. Los filtros viven en [`config/backup-filters.txt`](config/backup-filters.txt) y los comparten `sync-backup.sh` y `verify-backup.sh`.

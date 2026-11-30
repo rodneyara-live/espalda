@@ -111,6 +111,10 @@ rclone sync /home/rodneyr/BackBlaze b2remote:espalda-backup \
 - Antes de sincronizar, el script genera bundles en `_git_bundles/` para repos sin remoto (Growth, webs) o con commits sin publicar. Así no se pierde historia al excluir `.git/`.
 - `verify-backup.sh` usa el mismo archivo de filtros, para no reportar como faltantes los archivos excluidos a propósito.
 
+### 4.2 Si ya existe un backup viejo
+
+`rclone sync` no elimina de B2 los archivos que ahora están excluidos por filtros. Si el bucket viejo contiene `.git/`, Godot o cachés, no se limpian solos. Opciones: usar un bucket nuevo (`BUCKET=espalda-backup-v2 ./scripts/sync-backup.sh`), verificarlo y retirar el viejo después; o hacer una limpieza puntual con `--delete-excluded` solo tras verificar el nuevo backup.
+
 ## 5. Configurar sync diario con systemd
 
 ### 5.1 Copiar archivos de servicio
