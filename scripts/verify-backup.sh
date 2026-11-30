@@ -4,8 +4,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "${SCRIPT_DIR}")"
 FILTERS="${PROJECT_DIR}/config/backup-filters.txt"
+SOURCES_FILE="${PROJECT_DIR}/config/sources.conf"
 
-SOURCE="${SOURCE:-/home/rodneyr/BackBlaze}"
 REMOTE="${REMOTE:-b2remote}"
 BUCKET="${BUCKET:-espalda-backup}"
 DEST="${REMOTE}:${BUCKET}"
@@ -24,28 +24,60 @@ if [ ! -f "${FILTERS}" ]; then
     exit 1
 fi
 
+if [ ! -f "${SOURCES_FILE}" ]; then
+    echo "ERROR: no existe el archivo de fuentes: ${SOURCES_FILE}"
+    exit 1
+fi
+
 echo "Comparando origen y destino (solo lo incluido por los filtros)..."
-echo "  Origen:  ${SOURCE}"
 echo "  Destino: ${DEST}"
 echo "  Filtros: ${FILTERS}"
 echo ""
 
-set +e
-rclone check "${SOURCE}" "${DEST}" \
-    --one-way \
-    --filter-from="${FILTERS}" \
-    --transfers=8 \
-    --checkers=8 \
-    --fast-list \
-    --checksum
-EXIT_CODE=$?
-set -e
+OVERALL=0
+while IFS='|' read -r src sub || [ -n "${src:-}" ]; do
+    src="${src%$'\r'}"
+    sub="${sub:-}"
+    sub="${sub%$'\r'}"
+    [ -n "${src}" ] || continue
+    case "${src}" in \#*) continue ;; esac
 
-echo ""
-if [ ${EXIT_CODE} -eq 0 ]; then
-    echo "Backup verificado: origen y destino coinciden en los archivos incluidos."
+    if [ ! -d "${src}" ]; then
+        echo "ERROR: directorio origen no existe: ${src}"
+        OVERALL=1
+        continue
+    fi
+
+    dest="${DEST}"
+    if [ -n "${sub}" ]; then
+        dest="${DEST}/${sub}"
+    fi
+
+    echo "--- ${src} -> ${dest}"
+    set +e
+    rclone check "${src}" "${dest}" \
+        --one-way \
+        --filter-from="${FILTERS}" \
+        --transfers=8 \
+        --checkers=8 \
+        --fast-list \
+        --checksum
+    EXIT_CODE=$?
+    set -e
+
+    if [ ${EXIT_CODE} -eq 0 ]; then
+        echo "OK: ${src} coincide con ${dest}"
+    else
+        echo "DIFERENCIAS: ${src} contra ${dest}"
+        OVERALL=1
+    fi
+    echo ""
+done < "${SOURCES_FILE}"
+
+if [ ${OVERALL} -eq 0 ]; then
+    echo "Backup verificado: todas las fuentes incluidas coinciden."
 else
-    echo "Diferencias encontradas. Ejecuta sync-backup.sh para sincronizar."
+    echo "Hay diferencias. Ejecuta sync-backup.sh para sincronizar."
 fi
 
-exit ${EXIT_CODE}
+exit ${OVERALL}

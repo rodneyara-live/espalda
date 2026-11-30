@@ -27,6 +27,7 @@
 - **/.godot/**
 - **/node_modules/**
 - **/.cache/**
+- **/.cache-import/**
 - **/.claude/**
 - **/.codex/**
 - **/.config/**
@@ -34,7 +35,6 @@
 - **/.obsidian/**
 - **/.tools/**
 - **/builds/**
-- **/*.pck
 
 # --- Temporales y ruido de sistema ------------------------------------------
 - **/*.log

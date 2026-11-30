@@ -10,8 +10,7 @@ cd ~/Code-Projects/espalda
 ```
 
 - No se necesita entorno virtual ni activar nada: los scripts usan `rclone`, ya instalado.
-- El comando de arriba sincroniza `/home/rodneyr/BackBlaze` → `b2remote:espalda-backup`
-  con los filtros de `config/backup-filters.txt` y registra el resultado en `backup.log`.
+- El comando de arriba sincroniza `/home/rodneyr/BackBlaze` → `b2remote:espalda-backup` y `/home/rodneyr/WIP` → `b2remote:espalda-backup/WIP`, con los filtros de `config/backup-filters.txt` y las fuentes de `config/sources.conf`. Registra el resultado en `backup.log`.
 - `./scripts/sync-backup.sh --dry-run` muestra qué haría, sin subir ni borrar.
 
 Verificar la integridad después:
@@ -103,11 +102,12 @@ rclone sync /home/rodneyr/BackBlaze b2remote:espalda-backup \
     --fast-list
 ```
 
-**Nota:** Con los filtros, el upload inicial ronda los **8–10 GB** (sin `.git`, sin Godot, sin cachés). Puede tardar según tu conexión.
+**Nota:** Con los filtros, el upload inicial ronda los **25 GB**: ~8 GB del estudio (sin `.git`, sin Godot, sin cachés) y ~17 GB del WIP. Puede tardar según tu conexión.
 
-### 4.1 Filtros y bundles Git
+### 4.1 Filtros, fuentes y bundles Git
 
-- `config/backup-filters.txt` excluye `.git/`, secretos, cachés y artefactos reconstruibles. `.github/`, `.agents/` y `05 Masters/` sí se respaldan.
+- `config/sources.conf` define las dos fuentes: `/home/rodneyr/BackBlaze` (raíz del bucket) y `/home/rodneyr/WIP` (bajo `WIP/`).
+- `config/backup-filters.txt` excluye `.git/`, secretos, cachés y artefactos reconstruibles. `.github/`, `.agents/`, `05 Masters/` y el contenido de WIP sí se respaldan.
 - Antes de sincronizar, el script genera bundles en `_git_bundles/` para repos sin remoto (Growth, webs) o con commits sin publicar. Así no se pierde historia al excluir `.git/`.
 - `verify-backup.sh` usa el mismo archivo de filtros, para no reportar como faltantes los archivos excluidos a propósito.
 
