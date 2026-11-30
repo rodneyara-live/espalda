@@ -39,14 +39,33 @@ espalda/
 │   ├── setup-b2.sh              # Configura remote B2 en rclone
 │   ├── sync-backup.sh           # Script de sincronización
 │   └── verify-backup.sh         # Verifica integridad del backup
+├── config/
+│   ├── backup-filters.txt       # Qué se respalda y qué se excluye
+│   └── rclone.conf.example      # Ejemplo de configuración
 ├── systemd/
 │   ├── backup-espalda.service   # Servicio systemd
 │   └── backup-espalda.timer     # Timer diario
-├── config/
-│   └── rclone.conf.example      # Ejemplo de configuración
 └── docs/
     └── procedimiento.md         # Guía detallada paso a paso
 ```
+
+## Qué se respalda y qué no
+
+El origen es `/home/rodneyr/BackBlaze`; el contenedor del estudio vive en `/home/rodneyr/BackBlaze/Ram Creek Studio` y el WIP queda fuera, en `/home/rodneyr/WIP/DK-Cartel-of-Fate`. Los filtros viven en [`config/backup-filters.txt`](config/backup-filters.txt) y los comparten `sync-backup.sh` y `verify-backup.sh`.
+
+**Se respalda:**
+- Código, documentación, GDD, producción y herramientas del estudio.
+- `05 Masters` (activos maestros del producto, fuera de Git).
+- `.github/`, `.agents/`, `.gitignore` y demás contenido de proyecto.
+- Bundles Git de repos locales o con commits sin publicar (`_git_bundles/`).
+
+**No se respalda:**
+- `.git/`: el historial de los repos con remoto vive en GitHub. Para repos locales (Growth, webs) o commits sin publicar, el script genera un bundle en `_git_bundles/`.
+- `.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx` y `rclone.conf`: credenciales.
+- `.godot/`, `.tools/` (incluido el binario de Godot), `builds/`, `__pycache__/`, `node_modules/`, `.cache/`, `.claude/`, `.codex/`, `.config/`, `.aws/`, `.obsidian/`: caché, dependencias o configuración local reconstruible.
+- Logs, temporales y archivos de sistema.
+
+El backup resultante ronda los **8–10 GB** (frente a los ~21 GB del contenedor completo). `verify-backup.sh` compara solo lo incluido por los filtros.
 
 ## Comandos útiles
 
@@ -74,10 +93,10 @@ Para correr un backup manualmente en cualquier momento (sin esperar al timer dia
 ```bash
 cd ~/Code-Projects/espalda   # ubicarte en el proyecto
 ./scripts/sync-backup.sh     # correr el backup
+./scripts/sync-backup.sh --dry-run   # ver qué haría, sin subir ni borrar
 ```
 
-Es útil saber que este proyecto **no usa entorno virtual**; los scripts requieren
-solo `rclone` instalado en el sistema (ver [Inicio rápido](#inicio-rápido)).
+Es útil saber que este proyecto **no usa entorno virtual**; los scripts requieren solo `rclone` y `git` instalados en el sistema (ver [Inicio rápido](#inicio-rápido)).
 
 Otros comandos útiles on-demand:
 

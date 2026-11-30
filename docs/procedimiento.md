@@ -11,7 +11,8 @@ cd ~/Code-Projects/espalda
 
 - No se necesita entorno virtual ni activar nada: los scripts usan `rclone`, ya instalado.
 - El comando de arriba sincroniza `/home/rodneyr/BackBlaze` → `b2remote:espalda-backup`
-  y registra el resultado en `backup.log`.
+  con los filtros de `config/backup-filters.txt` y registra el resultado en `backup.log`.
+- `./scripts/sync-backup.sh --dry-run` muestra qué haría, sin subir ni borrar.
 
 Verificar la integridad después:
 ```bash
@@ -102,7 +103,13 @@ rclone sync /home/rodneyr/BackBlaze b2remote:espalda-backup \
     --fast-list
 ```
 
-**Nota:** El upload inicial de ~100GB puede tardar varias horas dependiendo de tu conexión.
+**Nota:** Con los filtros, el upload inicial ronda los **8–10 GB** (sin `.git`, sin Godot, sin cachés). Puede tardar según tu conexión.
+
+### 4.1 Filtros y bundles Git
+
+- `config/backup-filters.txt` excluye `.git/`, secretos, cachés y artefactos reconstruibles. `.github/`, `.agents/` y `05 Masters/` sí se respaldan.
+- Antes de sincronizar, el script genera bundles en `_git_bundles/` para repos sin remoto (Growth, webs) o con commits sin publicar. Así no se pierde historia al excluir `.git/`.
+- `verify-backup.sh` usa el mismo archivo de filtros, para no reportar como faltantes los archivos excluidos a propósito.
 
 ## 5. Configurar sync diario con systemd
 
@@ -135,6 +142,8 @@ journalctl -u backup-espalda.service -f
 ```bash
 ./scripts/verify-backup.sh
 ```
+
+La verificación compara solo los archivos incluidos por `config/backup-filters.txt` y usa checksums.
 
 ## 7. Monitoreo
 

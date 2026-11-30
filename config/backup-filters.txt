@@ -1,0 +1,49 @@
+# Filtros de respaldo para rclone — /home/rodneyr/BackBlaze
+#
+# Objetivo: respaldar solo contenido de valor. Lo reconstruible, lo secreto y
+# el historial Git (que vive en GitHub o en bundles) no viaja a B2.
+#
+# Las reglas se aplican en orden; la primera coincidencia gana.
+
+# --- Historial Git: no se sube el objeto .git -------------------------------
+# El historial de los repos con remoto vive en GitHub. Para repos locales o
+# commits sin publicar, sync-backup.sh genera bundles en _git_bundles/.
+- .git/**
+- **/.git/**
+
+# --- Secretos y credenciales ------------------------------------------------
+- .env
+- **/.env
+- **/*.pem
+- **/*.key
+- **/*.p12
+- **/*.pfx
+- **/rclone.conf
+- **/LOCAL_PATHS.local.md
+
+# --- Cachés, dependencias y artefactos reconstruibles -----------------------
+- **/__pycache__/**
+- **/*.pyc
+- **/.godot/**
+- **/node_modules/**
+- **/.cache/**
+- **/.claude/**
+- **/.codex/**
+- **/.config/**
+- **/.aws/**
+- **/.obsidian/**
+- **/.tools/**
+- **/builds/**
+- **/*.pck
+
+# --- Temporales y ruido de sistema ------------------------------------------
+- **/*.log
+- **/*.tmp
+- **/*.swp
+- **/*.swo
+- **/*~
+- **/.DS_Store
+- **/Thumbs.db
+
+# Nota: .github/, .agents/, .gitignore, .gitattributes y los .env.example SÍ se
+# respaldan: son contenido del proyecto, no caché ni credenciales.
